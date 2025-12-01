@@ -1,0 +1,176 @@
+# mahua_sentiment_daily_simple_final_run_merge.py
+# Lightweight + stable (VADER + TextBlob + Lexicon) sentiment pipeline for Mahua (1–9 Nov 2025)
+# Includes resume, long delays, and auto-merge to master Excel.
+
+import os, time, random, re, json
+import pandas as pd, numpy as np
+from datetime import datetime, timedelta
+from vaderSentiment.vaderSentiment import SentimentIntensityAnalyzer
+from textblob import TextBlob
+from GoogleNews import GoogleNews
+from yt_dlp import YoutubeDL
+from deep_translator import GoogleTranslator
+
+# ---------- CONFIG ----------
+OUT_DIR = r"F:\Ambikesh\My_projects\Mini project 2025\bihar2025_vote_analysis\data\raw\sentiment_raw_2025"
+MASTER_FILE = os.path.join(OUT_DIR, "bihar_sentiment_master_simple.xlsx")
+PROGRESS_FILE = os.path.join(OUT_DIR, "mahua_sentiment_simple_progress.json")
+os.makedirs(OUT_DIR, exist_ok=True)
+COOKIE_PATH = r"F:\Ambikesh\cookies\www.youtube.com_cookies.txt"
+
+CANDIDATES = [
+    ("RJD", "Tej Pratap Yadav"),
+    ("LJP(RV)", "Sanjay Kumar Singh"),
+    ("JJD", "Mukesh Kumar Raushan"),
+    ("NCP", "Akhilesh Thakur"),
+    ("Independent", "Ashma Parveen"),
+    ("JSP", "Indrajeet Pradhan"),
+    ("BSP", "Rimjhim Devi"),
+    ("AIMIM", "Amit Kumar"),
+    ("SUCI(C)", "Lalit Kumar Ghosh")
+]
+WEIGHTS = {"youtube": 0.7, "news": 0.25, "reddit": 0.05}
+
+# ---------- TOOLS ----------
+analyzer = SentimentIntensityAnalyzer()
+LEXICON = {
+    "vikas": 0.5, "chor": -0.6, "gaddar": -0.5, "thag": -0.6,
+    "achha": 0.4, "accha": 0.4, "bura": -0.4, "badhiya": 0.5,
+    "neta": 0.0, "vote": 0.1, "jeetega": 0.6, "haraa": -0.6,
+    "kaam": 0.3, "naukri": 0.2, "ghotala": -0.5, "samman": 0.4
+}
+
+# ---------- RESUME SYSTEM ----------
+if os.path.exists(PROGRESS_FILE):
+    try:
+        progress = json.load(open(PROGRESS_FILE, encoding="utf-8"))
+    except Exception:
+        progress = {}
+else:
+    progress = {}
+
+def mark_done(day_str):
+    progress[day_str] = True
+    json.dump(progress, open(PROGRESS_FILE, "w", encoding="utf-8"))
+
+# ---------- FUNCTIONS ----------
+def translate_if_needed(text):
+    if any('\u0900' <= ch <= '\u097F' for ch in text) or re.search(r"\b(hai|nahi|ka|ki|se|bihar|mahua)\b", text.lower()):
+        try:
+            return GoogleTranslator(source='auto', target='en').translate(text)
+        except Exception:
+            return text
+    return text
+
+def lexicon_boost(text):
+    s = 0
+    for w, val in LEXICON.items():
+        if w in text.lower():
+            s += val
+    return s / (len(text.split()) + 1)
+
+def get_sentiment(text):
+    if not text.strip():
+        return 0
+    text = translate_if_needed(text)
+    v = analyzer.polarity_scores(text)["compound"]
+    tb = TextBlob(text).sentiment.polarity
+    lx = lexicon_boost(text)
+    return round((0.5*v + 0.4*tb + 0.1*lx), 3)
+
+def aggregate(scores):
+    return np.mean(scores) if len(scores) else 0.0
+
+def clean_titles(titles):
+    ignore = ["breaking", "live", "update", "report"]
+    return [t for t in titles if len(t.split()) > 3 and not any(w in t.lower() for w in ignore)]
+
+def fetch_youtube_titles(query, limit=20):
+    opts = {"quiet": True, "extract_flat": True, "noplaylist": True,
+            "ignoreerrors": True, "cookiefile": COOKIE_PATH}
+    try:
+        with YoutubeDL(opts) as ydl:
+            res = ydl.extract_info(f"ytsearch{limit}:{query}", download=False)
+        return clean_titles([v.get("title","") for v in res.get("entries", [])])
+    except Exception:
+        return []
+
+def fetch_news_titles(query):
+    try:
+        gn = GoogleNews(lang="en")
+        gn.search(query)
+        res = gn.result()
+        titles = [(r.get("title","")+" "+r.get("desc","")).strip() for r in res]
+        return clean_titles(titles)
+    except Exception:
+        return []
+
+# ---------- MAIN ----------
+def daily_sentiment(date_obj):
+    date_str = date_obj.strftime("%Y-%m-%d")
+    if date_str in progress:
+        print(f"⏩ Skipping already processed: {date_str}")
+        return []
+
+    rows = []
+    print(f"\n📅 {date_str}")
+    random.shuffle(CANDIDATES)
+
+    for party, cand in CANDIDATES:
+        q = f"{cand} {party} Mahua Bihar election {date_str}"
+        yt = fetch_youtube_titles(q)
+        nw = fetch_news_titles(q)
+        yt_scores = [get_sentiment(t) for t in yt]
+        nw_scores = [get_sentiment(t) for t in nw]
+        yt_m, nw_m = aggregate(yt_scores), aggregate(nw_scores)
+        final = yt_m*WEIGHTS["youtube"] + nw_m*WEIGHTS["news"]
+
+        rows.append({
+            "Date": date_str,
+            "Constituency": "Mahua",
+            "Candidate": cand,
+            "Party": party,
+            "YouTube_Sentiment": round(yt_m,3),
+            "News_Sentiment": round(nw_m,3),
+            "Final_Sentiment_Score": round(final,3),
+            "YouTube_Count": len(yt_scores),
+            "News_Count": len(nw_scores)
+        })
+        print(f"{cand:<20} → {final:.3f} (YT:{len(yt_scores)} N:{len(nw_scores)})")
+        time.sleep(random.uniform(25,45))  # safe pacing
+
+    mark_done(date_str)
+    print(f"✅ Finished {date_str}, cooling 60s...\n")
+    time.sleep(random.uniform(60,90))
+    return rows
+
+# ---------- RUN ----------
+start, end = datetime(2025,11,1), datetime(2025,11,9)
+all_rows, d = [], start
+while d <= end:
+    all_rows.extend(daily_sentiment(d))
+    d += timedelta(days=1)
+
+# ---------- SAVE ----------
+df = pd.DataFrame(all_rows)
+daily_path = os.path.join(OUT_DIR, "mahua_sentiment_daily_simple_1nov_9nov.xlsx")
+df.to_excel(daily_path, index=False)
+print(f"\n✅ Saved daily Mahua file → {daily_path}")
+
+# ---------- AUTO-MERGE ----------
+try:
+    if os.path.exists(MASTER_FILE):
+        print("🔄 Merging into master sheet...")
+        master_df = pd.read_excel(MASTER_FILE)
+        combined = pd.concat([master_df, df], ignore_index=True)
+        combined.drop_duplicates(subset=["Date","Constituency","Candidate"], keep="last", inplace=True)
+        combined.to_excel(MASTER_FILE, index=False)
+        print(f"✅ Master updated → {MASTER_FILE}")
+    else:
+        df.to_excel(MASTER_FILE, index=False)
+        print(f"🆕 Master created → {MASTER_FILE}")
+except Exception as e:
+    print("⚠️ Merge skipped due to error:", e)
+
+print("\n🌙 Lightweight overnight run completed successfully.")
+print(df.head())

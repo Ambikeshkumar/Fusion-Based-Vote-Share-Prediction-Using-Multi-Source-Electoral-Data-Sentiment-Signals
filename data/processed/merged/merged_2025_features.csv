@@ -1,0 +1,16 @@
+district,constituency,ac_no,year,candidate_name,party,state,alliance,alliance_encoded,dominant_caste_share,effective_caste_support,anti_alliance_score,loyalty_factor,turnout_percent,literacy_rate_,bpl_,median_income,per_capita_income_rs,agri_share_,industry_share_,services_share_,mgnrega_participating_families_est,estimated_schools_count,estimated_hospitals_count,sex,age
+Vaishali,Mahua,126,2025,Akhilesh Kumar Thakur,NCP,Bihar,OTH,0.2,26.7,8,0.65,20,1.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,39
+Vaishali,Mahua,126,2025,Amit Kumar,AIMIM,Bihar,OTH,0.2,26.7,10,0.7,35,1.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,45
+Vaishali,Mahua,126,2025,Amresh Kumar,IND,Bihar,OTH,0.2,26.7,3,0.8,30,0.6,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,33
+Vaishali,Mahua,126,2025,Ashma Parveen,IND,Bihar,OTH,0.2,26.7,3,0.8,32,8,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,F,50
+Vaishali,Mahua,126,2025,Indrajeet Pradhan,Jan Suraaj Party,Bihar,OTH,0.5,26.7,15,0.6,35,8,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,60
+Vaishali,Mahua,126,2025,Jay Narayan Sah,Bajjikanchal Vikas Party,Bihar,OTH,0.2,26.7,3,0.72,15,3.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,70
+Vaishali,Mahua,126,2025,Lalit Kumar Ghosh,SUCI(C),Bihar,OTH,0.2,26.7,3,0.65,35,1.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,61
+Vaishali,Mahua,126,2025,Mukesh Kumar Raushan,RJD,Bihar,MGB,1,26.7,90,0.5,90,45,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,37
+Vaishali,Mahua,126,2025,Naresh Ray,IND,Bihar,OTH,0.2,26.7,3,0.76,10,0.6,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,52
+Vaishali,Mahua,126,2025,Raju Mahto,Bhartiya Sarthak Party,Bihar,OTH,0.2,26.7,3,0.75,6,0.6,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,50
+Vaishali,Mahua,126,2025,Ram Sagar Sahni,IND,Bihar,OTH,0.2,26.7,3,0.83,16,0.6,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,44
+Vaishali,Mahua,126,2025,Rimjhim Devi,BSP,Bihar,OTH,0.2,26.7,3,0.78,8,3.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,F,30
+Vaishali,Mahua,126,2025,Sanjay Kumar Singh,Lok Janshakti Party (Ram Vilas),Bihar,NDA,0.9,26.7,70,0.5,80,44,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,45
+Vaishali,Mahua,126,2025,Sarita Sah,IND,Bihar,OTH,0.2,26.7,3,0.65,12,1.2,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,F,25
+Vaishali,Mahua,126,2025,Tej Pratap Yadav,Janshakti Janta Dal,Bihar,OTH,0.8,26.7,60,0.45,70,42,65.4,39,9500,38018,26.8,21.9,51.3,388463,80,9,M,36

@@ -1,0 +1,54 @@
+{
+  "alliances_historical": {
+    "2010": {
+      "RJD": "UPA",
+      "INC": "UPA",
+      "JD(U)": "NDA",
+      "BJP": "NDA",
+      "LJP": "OTH",
+      "CPI": "OTH",
+      "CPM": "OTH"
+    },
+    "2015": {
+      "RJD": "MGB",
+      "JD(U)": "MGB",
+      "INC": "MGB",
+      "BJP": "NDA",
+      "LJP": "NDA",
+      "HAM": "NDA",
+      "CPI": "OTH",
+      "CPM": "OTH"
+    },
+    "2020": {
+      "RJD": "MGB",
+      "INC": "MGB",
+      "CPI(ML)": "MGB",
+      "BJP": "NDA",
+      "JD(U)": "NDA",
+      "VIP": "NDA",
+      "LJP": "OTH",
+      "AIMIM": "OTH"
+    }
+  },
+
+  "caste_loyalty": {
+    "Yadav": {"RJD": 1.25, "JD(U)": 0.8, "BJP": 0.6},
+    "Kurmi": {"JD(U)": 1.2, "BJP": 1.0, "RJD": 0.7},
+    "Muslim": {"RJD": 1.3, "INC": 1.1, "BJP": 0.5},
+    "EBC": {"JD(U)": 1.1, "BJP": 1.0, "RJD": 0.8},
+    "Brahmin": {"BJP": 1.25, "JD(U)": 1.0, "RJD": 0.6},
+    "Dalit": {"LJP": 1.15, "JD(U)": 1.0, "RJD": 0.8}
+  },
+
+  "year_weights": {
+    "2010": 0.6,
+    "2015": 0.8,
+    "2020": 1.0
+  },
+
+  "meta_weights": {
+    "structural": 0.35,
+    "developmental": 0.35,
+    "behavioral": 0.30
+  }
+}
